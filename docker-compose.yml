@@ -53,6 +53,9 @@ services:
       # 12 MB here refused both with a 413 before they reached it. Same as the reference.
       caddy.request_body.max_size: 110MB
       caddy.reverse_proxy: "{{upstreams 80}}"
+      # A reload of Caddy's configuration (any labelled container on this host starting or stopping causes one) cut every
+      # open socket at once: everybody's chat and the signalling of every call. They live on through it.
+      caddy.reverse_proxy.stream_close_delay: 12h
     depends_on: [server]
     deploy:
       resources:
@@ -60,6 +63,10 @@ services:
 
   server:
     image: skayloo/outcome-server:${OUTCOME_TAG:-latest}
+    # Root in name only: what is left is what the media sandbox needs to run ffmpeg as another user, and to stop it.
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, KILL]
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
     <<: *logging
     environment:
@@ -237,7 +244,7 @@ services:
       garage: { condition: service_healthy }
 
   livekit:
-    image: livekit/livekit-server:latest
+    image: livekit/livekit-server:v1.13.11
     # A wrapper around livekit-server: it enables the TURN relay only when Caddy has actually
     # issued the certificate for turn.<domain>. livekit-server EXITS outright when turn is on
     # and the file is missing, which is the normal state before DNS is pointed — and losing
