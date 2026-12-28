@@ -82,6 +82,12 @@ services:
       OUTCOME_Server__Name: "${SERVER_NAME}"
       # The browser-facing address of this instance.
       OUTCOME_Server__PublicOrigin: "https://${OUTCOME_DOMAIN}"
+      # Sign-in with Google and Yandex: a button appears for each one with both values in .env.
+      # Your own OpenID Connect provider is set up in the admin console, not here.
+      OUTCOME_OAuth__Google__ClientId: "${GOOGLE_CLIENT_ID:-}"
+      OUTCOME_OAuth__Google__ClientSecret: "${GOOGLE_CLIENT_SECRET:-}"
+      OUTCOME_OAuth__Yandex__ClientId: "${YANDEX_CLIENT_ID:-}"
+      OUTCOME_OAuth__Yandex__ClientSecret: "${YANDEX_CLIENT_SECRET:-}"
       # Requests reach the API through Caddy and nginx inside Docker's private ranges; only
       # those may tell it the visitor's real address (X-Forwarded-For). Without this every
       # visitor looks like nginx, and every per-address limit — sign-ups, sign-ins, guest

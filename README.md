@@ -57,6 +57,8 @@ software ([AGPL-3.0](https://github.com/Skayloo/Outcome-source-blue)).
 - **Roles, invites, moderation** — owner, admins and moderators in every server, the
   instance's own administrators above them; open or invite-only registration.
 - **Web admin console** — users, roles, audit log, live server logs, metrics, bug reports.
+- **Your sign-in** — Google, Yandex, or your own OpenID Connect provider (Keycloak, Authentik and
+  the like) beside the password form, or instead of it.
 - **Sign-in hardening** — TOTP two-factor authentication, Argon2id password hashing,
   session management with one-click "revoke all".
 - **Scales down and up** — idles under 2 GB RAM; the API is stateless and replicated
@@ -123,6 +125,26 @@ password". It signs the person out everywhere; give them the new password yourse
 
 The mobile app connects to your instance too — enter your domain in the **"Change
 server"** field on its login screen.
+
+## Sign-in with Google, Yandex or your own provider
+
+**Google and Yandex** — put the client id and secret into `.env` (the comments there say where to
+get them and which redirect URI to register), then `docker compose up -d`.
+
+**Your own provider** — anything that speaks OpenID Connect with discovery: `/admin` → Server
+settings → "Sign-in with OIDC". Enter the issuer, client ID and secret; the page shows the three
+addresses to register at the provider. The same card can leave password sign-in to
+administrators only.
+
+Good to know:
+
+- Google and Yandex make a new account only while registration is open and not invite-only;
+  existing accounts sign in regardless. Your own provider decides by itself whom to let in.
+- An account made with a password is matched by its e-mail only after an administrator has made it
+  or set its password (`/admin` → Users → "Set password"): the server sends no mail, so nothing else
+  proves whose address was typed into the sign-up form. Until then the password works as before.
+- The iPhone app signs in with e-mail and password only. That is why someone who came through a
+  provider is asked to choose a password the first time, on the web.
 
 ## Voice & video
 
